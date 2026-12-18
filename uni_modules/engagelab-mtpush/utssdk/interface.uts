@@ -12,6 +12,8 @@ export type InitPushParams = {
 }
 export type InitPush = (params : InitPushParams) => void
 
+export type SetThirdConfig = (thirdConfig: UTSJSONObject) => void
+
 export type SetTcpSSL = (param: boolean) => void
 
 export type SetEnableResetOnDeviceChange = (param: boolean) => void

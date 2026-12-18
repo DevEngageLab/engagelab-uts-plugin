@@ -1,5 +1,5 @@
 <script lang="uts">
-	import { initPush,InitPushParams,setDebugMode } from "uni_modules/engagelab-mtpush";
+	import { initPush,InitPushParams,setDebugMode,setThirdConfig } from "uni_modules/engagelab-mtpush";
 
 	let firstBackTime = 0
 	export default {
@@ -13,6 +13,23 @@
 				channel: 'test',
 				isProduction : false	
 			} as InitPushParams;
+			// #ifdef APP-ANDROID
+			// 如需通过代码配置厂商参数，请填入实际值，并开启此开关。
+			// 未开启示例时继续采用 manifestPlaceholders.json 配置。
+			const enableThirdConfig = false;
+			if (enableThirdConfig) {
+				const thirdConfig: UTSJSONObject = {
+					XIAOMI_APPID: '',
+					XIAOMI_APPKEY: '',
+					MEIZU_APPID: '',
+					MEIZU_APPKEY: '',
+					OPPO_APPID: '',
+					OPPO_APPKEY: '',
+					OPPO_APPSECRET: ''
+				};
+				setThirdConfig(thirdConfig);
+			}
+			// #endif
 			initPush(options);
 		},
 		

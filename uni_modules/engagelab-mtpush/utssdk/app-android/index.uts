@@ -6,7 +6,7 @@ import Build from "android.os.Build"
  */
 
 /* 引入 interface.uts 文件中定义的变量 */
-import { SetDebugMode, InitPush, InitPushParams, SetTcpSSL, SetEnableResetOnDeviceChange, SetBadge, EventCallBack, EventCallBackParams } from '../interface.uts';
+import { SetDebugMode, InitPush, InitPushParams, SetThirdConfig, SetTcpSSL, SetEnableResetOnDeviceChange, SetBadge, EventCallBack, EventCallBackParams } from '../interface.uts';
 
 /* 引入 unierror.uts 文件中定义的变量 */
 import { MyApiFailImpl } from '../unierror';
@@ -14,6 +14,7 @@ import { MyApiFailImpl } from '../unierror';
 import { UTSAndroid } from "io.dcloud.uts";
 
 import Application from 'android.app.Application';
+import Bundle from 'android.os.Bundle';
 
 export * from './UserService.uts'
 export { UserReceiver } from "./UserReceiver.uts"
@@ -49,6 +50,23 @@ export function testConfigGoogle(enable: boolean) : void {
 
 export const setDebugMode: SetDebugMode = function (paramA : boolean) : void {
 	 MTCorePrivatesApi.configDebugMode(UTSAndroid.getAppContext(), paramA);
+}
+
+/** 配置 Android 厂商通道参数，每次启动时在 initPush 之前调用。 */
+export const setThirdConfig: SetThirdConfig = function (thirdConfig: UTSJSONObject): void {
+	const bundle = new Bundle();
+	const keys: string[] = [
+		"XIAOMI_APPID", "XIAOMI_APPKEY",
+		"MEIZU_APPID", "MEIZU_APPKEY",
+		"OPPO_APPID", "OPPO_APPKEY", "OPPO_APPSECRET"
+	];
+	for (const key of keys) {
+		const value = thirdConfig.getAny(key);
+		if (typeof value == "string") {
+			bundle.putString(key, value as string);
+		}
+	}
+	MTPushPrivatesApi.setThirdConfig(bundle);
 }
 
 export const initPush: InitPush = function (param: InitPushParams) : void {

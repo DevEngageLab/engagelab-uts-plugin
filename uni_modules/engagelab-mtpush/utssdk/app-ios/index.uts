@@ -5,7 +5,7 @@
  */
 
 /* 引入 interface.uts 文件中定义的变量 */
-import { SetDebugMode, InitPush, InitPushParams, SetTcpSSL, SetEnableResetOnDeviceChange, SetBadge, AddTags, AddTagsParams,EventCallBack,EventCallBackParams} from '../interface.uts';
+import { SetDebugMode, InitPush, InitPushParams, SetThirdConfig, SetTcpSSL, SetEnableResetOnDeviceChange, SetBadge, AddTags, AddTagsParams,EventCallBack,EventCallBackParams} from '../interface.uts';
 
 /* 引入 unierror.uts 文件中定义的变量 */
 
@@ -260,6 +260,9 @@ export const setDebugMode: SetDebugMode = function (paramA : boolean) : void {
 		MTPushService.setLogOFF();
 	}
 }
+
+/** Android-only API, ignored on iOS. */
+export const setThirdConfig: SetThirdConfig = function (thirdConfig: UTSJSONObject): void { }
 
 export const initPush: InitPush = function (param: InitPushParams) : void {
 	MTPushTool.initPush(param);

@@ -1,3 +1,9 @@
+## 1.1.9（2026-12-18）
+1. Android SDK 及厂商插件升级至 5.5.5，iOS SDK 升级至 5.5.3。
+2. Android 使用 EngageLab Maven 仓库，云端打包需 HBuilderX 4.36 及以上版本。
+3. 新增 Android `setThirdConfig(thirdConfig)` 接口，可在 `initPush` 前配置小米、魅族和 OPPO 厂商参数，补充 Demo 和接口说明。
+4. 已知 bug 修复。
+
 ## 1.1.8（2026-10-27）
 1. Android SDK 依赖升级至 5.5.3，iOS SDK 保持 5.4.4。
 2. 新增 `requestVivoSubscribeChannel(channelIds)`，请求 vivo 通知渠道订阅；最终结果通过 `onCommandResult` 返回（`cmd = 2013`）。

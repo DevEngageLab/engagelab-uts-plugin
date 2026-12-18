@@ -6,6 +6,8 @@
 
 最低支持 iOS12。
 
+原生 SDK 版本：Android 5.5.5、iOS 5.5.3。Android 云端打包需要 HBuilderX 4.36 及以上版本，插件已配置 EngageLab Maven 仓库。iOS 使用随插件提供的静态库。
+
 ## 插件市场地址
  [插件市场地址](https://ext.dcloud.net.cn/plugin?id=22391)
 
@@ -43,7 +45,7 @@ import { InitPushParams, initPush, setDebugMode, addEventCallBack, EventCallBack
 如果支持华为通道，在应用的 nativeResources/android 目录下，放入 agconnect-services.json 文件。
 
 #### Android 厂商配置说明
-插件支持 OPPO VIVO 魅族 小米 华为 FCM 荣耀七大厂商推送接入，如需接入请对应配置上述厂商信息。
+插件支持 OPPO VIVO 魅族 小米 华为 FCM 荣耀七大厂商推送接入，如需接入请对应配置上述厂商信息。对于小米、魅族和 OPPO，也可以通过 [setThirdConfig](#setthirdconfig) 在代码中配置厂商参数。
 
 - [厂商通道参数申请指南](https://jiguang-docs.yuque.com/staff-mg3p4r/vc4ysl/ca9ssa1c4izt4b5u?singleDoc#)
 
@@ -160,6 +162,53 @@ requestSubscribeChannel(['channel_id_1', 'channel_id_2']);
 
 
 ## 初始化
+
+### setThirdConfig
+
+```ts
+function setThirdConfig(thirdConfig: UTSJSONObject): void
+```
+
+仅 Android 生效（插件 1.1.9 / Android SDK 5.5.5 起支持），iOS 调用无操作。每次应用启动时，如需通过代码配置厂商参数，请在 `initPush` 之前调用。参数键区分大小写，只需配置已接入的厂商，每个厂商的参数须整组填写，值为带指定前缀的非空字符串。
+
+| 厂商 / Vendor | 参数键 / Keys | 值前缀 / Prefix |
+| --- | --- | --- |
+| 小米 / Xiaomi | `XIAOMI_APPID`、`XIAOMI_APPKEY` | `MI-` |
+| 魅族 / Meizu | `MEIZU_APPID`、`MEIZU_APPKEY` | `MZ-` |
+| OPPO | `OPPO_APPID`、`OPPO_APPKEY`、`OPPO_APPSECRET` | `OP-` |
+
+SDK 按厂商选择参数来源。该厂商的代码参数完整且格式正确时优先使用代码配置，否则整组回退到通过 `manifestPlaceholders.json` 配置的清单参数。其他厂商互不影响。接口忽略未知键和非字符串值，传入空对象等同于清除代码配置。接口本身无返回值，厂商初始化结果以 SDK 回调为准。
+
+**English**
+
+Android only, supported since plugin 1.1.9 (Android SDK 5.5.5). Calling on iOS has no effect. When configuring vendor channels in code, call `setThirdConfig` before `initPush` on every app launch. Use the case-sensitive keys in the table and provide a complete group of non-empty prefixed strings for each configured vendor. The SDK prefers a complete and valid code-configured group, otherwise it uses that vendor's entire manifest configuration from `manifestPlaceholders.json`. Each vendor is evaluated independently. Unknown keys and non-string values are ignored. An empty object clears the code configuration. The method returns `void`; check the SDK callbacks for vendor initialization results.
+
+#### 代码示例 / Example
+
+```ts
+import { InitPushParams, setThirdConfig, initPush } from '@/uni_modules/engagelab-mtpush';
+
+// #ifdef APP-ANDROID
+const thirdConfig: UTSJSONObject = {
+    XIAOMI_APPID: 'MI-your-xiaomi-app-id',
+    XIAOMI_APPKEY: 'MI-your-xiaomi-app-key',
+    MEIZU_APPID: 'MZ-your-meizu-app-id',
+    MEIZU_APPKEY: 'MZ-your-meizu-app-key',
+    OPPO_APPID: 'OP-your-oppo-app-id',
+    OPPO_APPKEY: 'OP-your-oppo-app-key',
+    OPPO_APPSECRET: 'OP-your-oppo-app-secret'
+};
+setThirdConfig(thirdConfig);
+// #endif
+const options: InitPushParams = {
+    appkey: 'your_ios_appkey',
+    channel: 'developer',
+    isProduction: false
+};
+initPush(options);
+```
+
+将示例中的值替换为应用的实际厂商参数，未接入的厂商整组省略。Replace the examples with your application's actual vendor parameters and omit groups for vendors you do not use.
 
 ### initPush(param: InitPushParams) （ios/android）
 
@@ -330,7 +379,7 @@ getNotiAuth();
 
 ### requestVivoSubscribeChannel(channelIds: string[]): void
 
-仅 Android：需要 Android SDK 5.5.3、vivo 通道包 5.5.3（内含 vivo Push SDK 4.1.7.0_517）及支持订阅弹窗的 Android 10+ vivo 设备。SDK 初始化、通知权限开启后，在前台页面的按钮点击中调用，传入 1–3 个非空的 vivo **通知渠道 ID**（不是模板 ID）。非 vivo 设备忽略调用，不触发订阅结果。
+仅 Android：需要 Android SDK 和 vivo 通道包 5.5.3 及以上版本（本插件使用 5.5.5，内含 vivo Push SDK 4.1.7.0_517）及支持订阅弹窗的 Android 10+ vivo 设备。SDK 初始化、通知权限开启后，在前台页面的按钮点击中调用，传入 1–3 个非空的 vivo **通知渠道 ID**（不是模板 ID）。非 vivo 设备忽略调用，不触发订阅结果。
 
 最终结果沿用通用命令回调，`cmd = 2013`；小米订阅仍为 `2012`。保留原生字段 `cmd`、`errorCode`、`msg`、`extra`；`extra` 包含 `vivo_subscribe_result`、`platform`、`subscribe_code`、`operate_result` 和 JSON 字符串 `channel_operations`。渠道结果的 `channelId`、`operation` 保持原样，`operation=1` 为允许、`2` 为拒绝。不能仅凭请求提交成功或 `errorCode=0` 判断所有渠道已获授权，需逐项读取 `channel_operations`。
 
